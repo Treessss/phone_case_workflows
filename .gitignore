@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local config and secrets
+.env
+.env.*
+!.env.example
+
+# macOS and IDE state
+.DS_Store
+.idea/
+.vscode/
+
+# Generated workflow assets
+workflows/file/image/
+workflows/file/psd/
+workflows/file/pth/
+workflows/script/generated_batch_prompts/
+workflows/script/generated_images/
+workflows/script/image_variations/
+
+# Generated commerce exports and backups
+workflows/file/product/*.csv
+workflows/file/product/*.xlsx
+!workflows/file/product/.gitkeep
+!workflows/file/product/product_template.example.csv
+
+# Runtime logs and temporary exports
+*.log
+tmp/
+dist/
+build/

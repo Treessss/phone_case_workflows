@@ -1,0 +1,11 @@
+imagehash
+numpy
+openai
+openpyxl
+opencv-python
+pandas
+pillow
+python-dotenv
+requests
+segment-anything
+urllib3
