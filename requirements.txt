@@ -4,6 +4,7 @@ openai
 openpyxl
 opencv-python
 pandas
+PhotoshopAPI
 pillow
 python-dotenv
 requests

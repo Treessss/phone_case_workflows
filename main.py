@@ -11,19 +11,19 @@ from workflows.script.general import general_product_name
 
 
 def main():
+    material = constants.SILVER
+    psd_folder = constants.SILVER_PSD_FILE
 
     # 处理照片
-    # batch_process_image("shopify",constants.SILVER_PSD_FILE)
-    batch_process_image("shopify")
-    # # batch_convert_to_webp(constants.IMAGES_JPG_UNPROCESSED, constants.IMAGES_WEBP_NOT_UPLOADED)
-    #
-    # # rename_images(constants.BACKGROUND_IMAGE_UNPROCESSED)
+    batch_process_image("shopify", psd_folder)
+    # # # batch_convert_to_webp(constants.IMAGES_JPG_UNPROCESSED, constants.IMAGES_WEBP_NOT_UPLOADED)
     # #
-    # # 生成product_name文件
-    # process_images_in_folder("shopify",constants.SILVER)
-    process_images_in_folder("shopify")
-    # # # # # # # # #
-    # # # # # 将图片上传至shopify（并发上传）
+    # # # rename_images(constants.BACKGROUND_IMAGE_UNPROCESSED)
+    # # #
+    # # # 生成product_name文件
+    process_images_in_folder("shopify", material)
+    # # # # # # # # # #
+    # # # # # # 将图片上传至shopify（并发上传）
     try:
         # 使用并发上传，最大并发数为5（可根据API限制调整）
         upload_file_concurrent(max_workers=5)
@@ -40,8 +40,7 @@ def main():
     # # # #
     # # # # #
     # # # # # # 生成导入模版
-    make_import_template()
-    # make_import_template(constants.SILVER)
+    make_import_template(material)
     # make_import_template_casioz()
 
     # 生成评论模版

@@ -79,3 +79,28 @@ def batch_convert_to_webp(input_folder, output_folder):
 
             except Exception as e:
                 print(f"转换 {filename} 时出错: {e}")
+
+
+def convert_files_to_webp(input_paths, output_folder):
+    """
+    将指定图片文件转为 webp，避免处理输出目录中的历史残留文件。
+    """
+    if not os.path.exists(output_folder):
+        os.makedirs(output_folder)
+
+    converted_files = []
+    for input_path in input_paths:
+        filename = os.path.basename(str(input_path))
+        if not os.path.isfile(input_path) or not filename.lower().endswith(('.png', '.jpg', '.jpeg')):
+            continue
+
+        try:
+            with Image.open(input_path) as img:
+                output_path = os.path.join(output_folder, f"{os.path.splitext(filename)[0]}.webp")
+                img.save(output_path, 'WEBP')
+                converted_files.append(output_path)
+                print(f"成功转换: {filename} 到 {output_path}")
+        except Exception as e:
+            print(f"转换 {filename} 时出错: {e}")
+
+    return converted_files

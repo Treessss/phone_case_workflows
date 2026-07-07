@@ -1,15 +1,15 @@
 # Phone Case Workflows
 
-> An automated production pipeline for phone case commerce teams: from raw artwork to Photoshop mockups, AI-written SEO copy, Shopify-ready CSVs, and uploaded product media.
+> An automated production pipeline for phone case commerce teams: from raw artwork to PSD-template mockups, AI-written SEO copy, Shopify-ready CSVs, and uploaded product media.
 
-Phone Case Workflows turns a pile of design assets into a structured product launch workflow. It standardizes image sizing, SKU naming, Photoshop template rendering, WebP conversion, SEO metadata generation, Shopify file uploads, and bulk import sheet creation for phone case catalogs.
+Phone Case Workflows turns a pile of design assets into a structured product launch workflow. It standardizes image sizing, SKU naming, PhotoshopAPI-based PSD template rendering, WebP conversion, SEO metadata generation, Shopify file uploads, and bulk import sheet creation for phone case catalogs.
 
 The project is designed for operators who need to move fast across creative production, merchandising, and ecommerce operations without manually repeating the same image and spreadsheet work every time a new collection drops.
 
 ## Highlights
 
-- **End-to-end catalog flow**: raw material image -> normalized SKU image -> Photoshop mockup -> WebP asset -> SEO copy -> Shopify CSV.
-- **Photoshop automation**: runs JSX scripts through Adobe Photoshop to place artwork into PSD templates.
+- **End-to-end catalog flow**: raw material image -> normalized SKU image -> PSD template mockup -> WebP asset -> SEO copy -> Shopify CSV.
+- **PhotoshopAPI rendering**: replaces smart object layers in PSD/PSB templates from Python, without JSX, AppleScript, or launching Adobe Photoshop.
 - **AI SEO generation**: uses an OpenAI-compatible vision API to generate product names, descriptions, handles, meta titles, and meta descriptions.
 - **Shopify upload support**: uploads product images via Shopify Admin GraphQL staged uploads.
 - **Variant matrix generation**: expands a product into supported device models, case types, prices, compare-at prices, SKU naming, image mapping, and Google Shopping category fields.
@@ -28,7 +28,6 @@ The project is designed for operators who need to move fast across creative prod
 │   ├── config
 │   │   └── setting.py
 │   ├── images_processing
-│   │   ├── batch_apply_template.jsx
 │   │   ├── process_images.py
 │   │   ├── process_images_in_psd.py
 │   │   ├── removebg.py
@@ -65,8 +64,8 @@ Large local assets are intentionally excluded from Git:
 flowchart LR
     A["Raw artwork"] --> B["Resize and crop"]
     B --> C["Generate SKU filename"]
-    C --> D["Apply PSD template in Photoshop"]
-    D --> E["Export JPG mockups"]
+    C --> D["Replace PSD smart object with PhotoshopAPI"]
+    D --> E["Render JPG mockups in Python"]
     E --> F["Convert to WebP"]
     D --> G["Send hero image to AI SEO generation"]
     G --> H["Append product_name CSV"]
@@ -78,8 +77,8 @@ flowchart LR
 ## Requirements
 
 - Python 3.10+
-- Adobe Photoshop 2025 for PSD template automation
-- macOS if you use the current AppleScript-based Photoshop bridge
+- PhotoshopAPI for PSD/PSB parsing and smart object replacement
+- Pillow for flattened JPG/PNG mockup export
 - Shopify Admin API credentials for uploading files
 - OpenAI-compatible API credentials for SEO generation
 - Optional: Segment Anything checkpoint for `removebg.py`
@@ -112,9 +111,15 @@ SHOPIFY_ACCESS_TOKEN=your_shopify_admin_token
 SHOPIFY_IMAGE_URL_PREFIX=https://cdn.shopify.com/s/files/your-store/files/
 
 RUNNINGHUB_API_KEY=optional_runninghub_key
+
+PHOTOSHOPAPI_SMART_OBJECT_LAYER=插画#
+PHOTOSHOPAPI_OUTPUT_FORMAT=jpg
+PHOTOSHOPAPI_JPEG_QUALITY=95
 ```
 
 The code reads configuration through environment variables in `workflows/config/setting.py`. Keep `.env` local and never commit real credentials.
+
+`PHOTOSHOPAPI_SMART_OBJECT_LAYER` should match the PSD smart object layer that receives the artwork. The bundled templates use `插画#`. `PHOTOSHOPAPI_OUTPUT_FORMAT` supports `jpg`, `jpeg`, and `png`.
 
 If your working asset directory is not the repository's `workflows/` directory, set:
 
@@ -141,6 +146,19 @@ workflows/file/product
 
 These folders can contain private or heavy production assets, so they are ignored by Git.
 
+## PSD Template Compatibility
+
+The renderer is built around PhotoshopAPI smart object replacement plus Pillow compositing. It supports the template features used by the current plastic and silver mockups:
+
+- smart object artwork replacement for the `插画#` layer
+- document-positioned layer masks
+- normal and multiply blending
+- basic text layers used in feature callout templates
+- logo smart objects without cropping
+- silver templates that contain same-mask white fill layers generated from unsupported Photoshop layer effects
+
+Some Photoshop-only effects are not fully reproducible outside Photoshop. Templates that use Puppet Warp, Perspective Warp, or filter-based smart object warps can be read by PhotoshopAPI but may fail during smart object replacement. When that happens, the pipeline logs the template name and skips it instead of stopping the entire batch.
+
 ## Running The Main Workflow
 
 After configuring credentials and placing assets in the expected folders:
@@ -152,7 +170,7 @@ python main.py
 The default flow in `main.py` performs:
 
 1. image resize/crop and SKU renaming
-2. Photoshop template rendering
+2. PhotoshopAPI template rendering
 3. WebP conversion
 4. AI SEO generation
 5. Shopify media upload

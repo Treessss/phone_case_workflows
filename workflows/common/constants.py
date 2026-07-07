@@ -47,7 +47,10 @@ IMAGES_WEBP_UPLOAD = f"{PREFIX_PATH}/file/image/images_webp/uploaded"
 
 SHOPIFY_IMAGES_WAITING_FOR_SEO = f"{PREFIX_PATH}/file/image/images_waiting_for_seo/shopify"
 XHS_IMAGES_WAITING_FOR_SEO = f"{PREFIX_PATH}/file/image/images_waiting_for_seo/xhs"
-JSX_SCRIPT = f"{PREFIX_PATH}/images_processing/batch_apply_template.jsx"
+
+PHOTOSHOPAPI_SMART_OBJECT_LAYER = os.getenv("PHOTOSHOPAPI_SMART_OBJECT_LAYER", "插画#")
+PHOTOSHOPAPI_OUTPUT_FORMAT = os.getenv("PHOTOSHOPAPI_OUTPUT_FORMAT", "jpg")
+PHOTOSHOPAPI_JPEG_QUALITY = int(os.getenv("PHOTOSHOPAPI_JPEG_QUALITY", "95"))
 
 # shopify
 SHOP_URL = setting.SHOPIFY_SHOP_URL
